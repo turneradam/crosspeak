@@ -1,9 +1,13 @@
+import warnings
 from typing import NamedTuple
 
 import numpy as np
 from scipy.signal import find_peaks
 
 from crosspeak.series import SpectralSeries
+
+# above this spread in window variance, PCMW synchronous heights are no longer comparable
+_NONUNIFORM_RATIO = 4.0
 
 
 def hilbert_noda_matrix(n):
@@ -291,6 +295,26 @@ def perturbation_moving_window(
         sync[i] = (t @ Y) / (window_size - 1)
         asyn[i] = (t @ N @ Y) / (window_size - 1)
         window_variance[i] = (t @ t) / (window_size - 1)
+
+    if window_size == 3:
+        warnings.warn(
+            "window_size=3 reduces the asynchronous map to a three-point second "
+            "difference of the spectra: it measures curvature, not order. "
+            "Use window_size >=5 to read sequence from asyn.",
+            UserWarning,
+            stacklevel=2,
+        )
+
+    # perturbations are strictly monotonic, so no window has zero variance
+    spread = window_variance.max() / window_variance.min()
+    if spread > _NONUNIFORM_RATIO:
+        warnings.warn(
+            f"window variance varies {spread:.1f}-fold along the perturbation axis, "
+            "so sync heights are not comparable between the windows. Compare signs and "
+            "zero crossings, or divide by window_variance.",
+            UserWarning,
+            stacklevel=2,
+        )
 
     return PCMWResult(
         sync=sync,
