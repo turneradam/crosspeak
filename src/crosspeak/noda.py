@@ -415,10 +415,10 @@ def synchronous_hetero(
     ----------
     series_1
         SpectralSeries supplying ν₁ — maps to matrix axis 0 (rows), and to
-        the y-axis when the result is plotted.
+        the x-axis when the result is plotted.
     series_2
         SpectralSeries supplying ν₂ — maps to matrix axis 1 (cols), and to
-        the x-axis when the result is plotted.
+        the y-axis when the result is plotted.
 
     Returns
     -------
